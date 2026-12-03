@@ -1001,9 +1001,110 @@
     transform: perspective(1000px) translateY(0) rotateX(0deg);
   }
 
+  /* 3D & Cinematic Floating Community Widget */
+  .azr-float-widget {
+    perspective: 1200px;
+  }
+  .azr-float-pill {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    background: linear-gradient(145deg, rgba(26, 26, 33, 0.94), rgba(14, 14, 18, 0.96));
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    animation: azrPill3DIn 0.45s cubic-bezier(0.16, 1, 0.3, 1), azrPillGlow 3s ease-in-out infinite;
+  }
+  .azr-float-pill::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.14) 50%, transparent 75%);
+    transform: translateX(-130%);
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .azr-float-pill:hover::after {
+    transform: translateX(130%);
+  }
+  .azr-float-pill:hover {
+    transform: perspective(600px) translateY(-3px) rotateX(8deg);
+  }
+  @keyframes azrPill3DIn {
+    from { opacity: 0; transform: perspective(700px) translateY(16px) rotateX(-14deg) scale(0.9); }
+    to { opacity: 1; transform: perspective(700px) translateY(0) rotateX(0deg) scale(1); }
+  }
+  @keyframes azrPillGlow {
+    0%, 100% { box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65), 0 0 16px rgba(227, 38, 46, 0.25); }
+    50% { box-shadow: 0 10px 28px rgba(0, 0, 0, 0.75), 0 0 26px rgba(227, 38, 46, 0.5); }
+  }
+
+  .azr-float-card {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    will-change: transform;
+    background:
+      radial-gradient(340px circle at var(--mx, 50%) var(--my, 0%), rgba(227, 38, 46, 0.14), transparent 60%),
+      linear-gradient(165deg, rgba(25, 25, 32, 0.94), rgba(14, 14, 18, 0.97));
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    animation: azrFloat3DIn 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes azrFloat3DIn {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateY(24px) rotateX(-12deg) rotateY(8deg) scale(0.92);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(900px) translateY(0) rotateX(0deg) rotateY(0deg) scale(1);
+      filter: blur(0);
+    }
+  }
+  .azr-card-head, .azr-links {
+    transform: translateZ(10px);
+    transform-style: preserve-3d;
+  }
+  .azr-link-btn {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    animation: azrLinkStagger 0.45s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  .azr-link-btn:nth-child(1) { animation-delay: 0.06s; }
+  .azr-link-btn:nth-child(2) { animation-delay: 0.12s; }
+  .azr-link-btn:nth-child(3) { animation-delay: 0.18s; }
+  .azr-link-btn:nth-child(4) { animation-delay: 0.24s; }
+  @keyframes azrLinkStagger {
+    from { opacity: 0; transform: perspective(600px) translateX(14px) rotateY(-8deg); }
+    to { opacity: 1; transform: perspective(600px) translateX(0) rotateY(0deg); }
+  }
+  .azr-link-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.09) 50%, transparent 75%);
+    transform: translateX(-130%);
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .azr-link-btn:hover::after {
+    transform: translateX(130%);
+  }
+  .azr-link-btn:hover {
+    transform: perspective(600px) translateY(-2px) translateZ(10px) rotateX(4deg);
+    box-shadow: 0 10px 22px rgba(0, 0, 0, 0.55), 0 0 18px rgba(227, 38, 46, 0.22);
+  }
+  .azr-link-btn:hover .azr-link-icon {
+    transform: translateZ(14px) scale(1.18) rotate(-4deg);
+    filter: drop-shadow(0 0 8px currentColor);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     #azr-3d-canvas, #azr-scroll-progress { display: none !important; }
-    .hero .eyebrow, .hero h1, .hero > .wrap > p, .generator, .reveal-3d {
+    .hero .eyebrow, .hero h1, .hero > .wrap > p, .generator, .reveal-3d,
+    .azr-float-pill, .azr-float-card, .azr-link-btn {
       opacity: 1 !important;
       transform: none !important;
       animation: none !important;
@@ -2820,11 +2921,17 @@ function toggleAzrWidget(show) {
   const card = document.getElementById("azrFloatCard");
   const pill = document.getElementById("azrFloatPill");
   if (show) {
-    card.style.display = "block";
     pill.style.display = "none";
+    card.style.display = "block";
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "";
   } else {
     card.style.display = "none";
     pill.style.display = "flex";
+    pill.style.animation = "none";
+    void pill.offsetWidth;
+    pill.style.animation = "";
   }
 }
 
@@ -2913,7 +3020,9 @@ function toggleAzrWidget(show) {
 
     document.querySelectorAll(".step, .feature").forEach(card => attachTilt(card, 7, 1.02));
     const floatCard = document.getElementById("azrFloatCard");
-    if (floatCard) attachTilt(floatCard, 5, 1.01);
+    if (floatCard) attachTilt(floatCard, 7.5, 1.015);
+    const floatPill = document.getElementById("azrFloatPill");
+    if (floatPill) attachTilt(floatPill, 8, 1.04);
   }
 
   // 4. 3D Canvas: Tactical Perspective Horizon Grid + Floating Crimson Embers
