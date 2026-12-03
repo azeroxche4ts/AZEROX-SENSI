@@ -701,9 +701,322 @@
       max-width: 100%;
     }
   }
+
+  /* ==========================================================================
+     3D ANIMATIONS, DEPTH & CINEMATIC EFFECTS
+     ========================================================================== */
+  #azr-3d-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  #azr-cinematic-vignette {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    background:
+      radial-gradient(680px circle at var(--cursor-x, 50%) var(--cursor-y, 28%), rgba(227, 38, 46, 0.085), transparent 60%),
+      radial-gradient(ellipse at 50% 0%, rgba(227, 38, 46, 0.11), transparent 55%),
+      radial-gradient(circle at 50% 50%, transparent 45%, rgba(4, 4, 6, 0.72) 100%);
+  }
+
+  /* Subtle cinematic scanline & film-grain atmosphere */
+  #azr-cinematic-vignette::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.012) 0px,
+      rgba(255, 255, 255, 0.012) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    opacity: 0.45;
+  }
+
+  /* Top crimson scroll progress laser */
+  #azr-scroll-progress {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 2px;
+    width: 0%;
+    z-index: 1000;
+    background: linear-gradient(90deg, #8b1118, #E3262E, #ff6b73);
+    box-shadow: 0 0 12px rgba(227, 38, 46, 0.85), 0 0 4px #ff6b73;
+    transition: width 0.08s linear;
+    pointer-events: none;
+  }
+
+  /* Keep main content above vignette */
+  header, section.hero, section.info, footer {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* 3D Logo Diamond Spin */
+  .logo .dot {
+    animation: azrDiamondPulse 4s ease-in-out infinite;
+    transform-style: preserve-3d;
+  }
+  @keyframes azrDiamondPulse {
+    0%, 100% { transform: rotate(45deg) scale(1); box-shadow: 0 0 12px var(--crimson); }
+    50% { transform: rotate(225deg) scale(1.12); box-shadow: 0 0 20px var(--crimson), 0 0 32px rgba(227, 38, 46, 0.45); }
+  }
+
+  /* Cinematic Hero Entrance */
+  .hero .eyebrow,
+  .hero h1,
+  .hero > .wrap > p {
+    opacity: 0;
+    transform: perspective(900px) translateY(22px) rotateX(10deg);
+    animation: azrCinematicIn 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  .hero .eyebrow { animation-delay: 0.06s; }
+  .hero h1 { animation-delay: 0.16s; }
+  .hero > .wrap > p { animation-delay: 0.28s; }
+
+  .hero h1 span {
+    display: inline-block;
+    position: relative;
+    text-shadow: 0 0 28px rgba(227, 38, 46, 0.45), 0 0 60px rgba(227, 38, 46, 0.2);
+  }
+
+  @keyframes azrCinematicIn {
+    from {
+      opacity: 0;
+      transform: perspective(900px) translateY(24px) rotateX(10deg) scale(0.985);
+      filter: blur(4px);
+    }
+    to {
+      opacity: 1;
+      transform: perspective(900px) translateY(0) rotateX(0deg) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  /* 3D Tilt & Specular Glare Surfaces */
+  .tilt-3d {
+    transform-style: preserve-3d;
+    will-change: transform;
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .tilt-3d::marker { content: none; }
+
+  .generator {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+    background:
+      radial-gradient(520px circle at var(--mx, 50%) var(--my, 0%), rgba(227, 38, 46, 0.09), transparent 55%),
+      linear-gradient(165deg, rgba(28, 28, 35, 0.92), rgba(16, 16, 20, 0.96));
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    animation: azrCinematicIn 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
+  }
+
+  /* Tactical laser scan overlay during calibration */
+  .azr-scan-overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 30;
+    pointer-events: none;
+    opacity: 0;
+    background: rgba(9, 9, 11, 0.55);
+    backdrop-filter: blur(2px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.2s ease;
+  }
+  .azr-scan-overlay.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .azr-scan-beam {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #E3262E, #ff7a82, #E3262E, transparent);
+    box-shadow: 0 0 24px 6px rgba(227, 38, 46, 0.75);
+    top: 0%;
+  }
+  .azr-scan-overlay.active .azr-scan-beam {
+    animation: azrLaserSweep 0.48s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  @keyframes azrLaserSweep {
+    0% { top: 0%; opacity: 0.9; }
+    85% { top: 100%; opacity: 1; }
+    100% { top: 100%; opacity: 0; }
+  }
+  .azr-scan-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    color: #fff;
+    padding: 10px 18px;
+    background: rgba(21, 21, 25, 0.92);
+    border: 1px solid var(--crimson);
+    box-shadow: 0 0 26px rgba(227, 38, 46, 0.5);
+    text-transform: uppercase;
+  }
+
+  /* 3D Playstyle Options */
+  .style-opt {
+    position: relative;
+    overflow: hidden;
+    transform-style: preserve-3d;
+  }
+  .style-opt::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(115deg, transparent 25%, rgba(255, 255, 255, 0.08) 50%, transparent 75%);
+    transform: translateX(-120%);
+    transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+    pointer-events: none;
+  }
+  .style-opt:hover::after {
+    transform: translateX(120%);
+  }
+  .style-opt:hover {
+    transform: perspective(600px) translateY(-3px) rotateX(6deg);
+  }
+  .style-opt.active {
+    transform: perspective(600px) translateY(-2px) scale(1.02);
+    box-shadow: 0 0 22px rgba(227, 38, 46, 0.35), inset 0 0 14px rgba(227, 38, 46, 0.16);
+  }
+
+  /* Cinematic Shimmer CTA Button */
+  .gen-btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .gen-btn:not(:disabled)::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 60%;
+    height: 100%;
+    background: linear-gradient(105deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+    transform: skewX(-20deg);
+    animation: azrBtnShimmer 3.2s infinite;
+    pointer-events: none;
+  }
+  @keyframes azrBtnShimmer {
+    0%, 55% { left: -100%; }
+    100% { left: 160%; }
+  }
+
+  /* 3D Result Card Reveal & Glowing Progress Bars */
+  .output.show {
+    display: block;
+    animation: azrResult3DIn 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+  @keyframes azrResult3DIn {
+    0% {
+      opacity: 0;
+      transform: perspective(1200px) translateY(28px) rotateX(-8deg) scale(0.96);
+      filter: blur(5px);
+    }
+    100% {
+      opacity: 1;
+      transform: perspective(1200px) translateY(0) rotateX(0deg) scale(1);
+      filter: blur(0);
+    }
+  }
+
+  .result-card {
+    position: relative;
+    background:
+      radial-gradient(500px circle at var(--mx, 50%) var(--my, 15%), rgba(227, 38, 46, 0.08), transparent 60%),
+      #151519;
+  }
+  .result-card .meta-item,
+  .result-card .config-row {
+    transition: transform 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+  }
+  .result-card .meta-item:hover,
+  .result-card .config-row:hover {
+    transform: translateY(-2px);
+    border-color: rgba(227, 38, 46, 0.4);
+    background: rgba(227, 38, 46, 0.06);
+  }
+  .result-card .fill {
+    position: relative;
+    box-shadow: 0 0 12px rgba(255, 83, 97, 0.55);
+  }
+  .result-card .fill::after {
+    content: "";
+    position: absolute;
+    right: 0;
+    top: -1px;
+    bottom: -1px;
+    width: 6px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 10px 2px #ff5361;
+  }
+
+  /* 3D Step & Feature Cards */
+  .step, .feature {
+    position: relative;
+    transform-style: preserve-3d;
+    background:
+      radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), rgba(227, 38, 46, 0.09), transparent 60%),
+      var(--card-bg);
+    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .step:hover, .feature:hover {
+    border-color: rgba(227, 38, 46, 0.55);
+    box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55), 0 0 24px rgba(227, 38, 46, 0.16);
+  }
+  .feature .fi, .step .n {
+    transform: translateZ(18px);
+    transition: transform 0.3s ease, text-shadow 0.3s ease;
+  }
+  .feature:hover .fi, .step:hover .n {
+    text-shadow: 0 0 14px rgba(227, 38, 46, 0.65);
+  }
+
+  /* Scroll-triggered 3D Reveal */
+  .reveal-3d {
+    opacity: 0;
+    transform: perspective(1000px) translateY(28px) rotateX(8deg);
+    transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-3d.is-visible {
+    opacity: 1;
+    transform: perspective(1000px) translateY(0) rotateX(0deg);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #azr-3d-canvas, #azr-scroll-progress { display: none !important; }
+    .hero .eyebrow, .hero h1, .hero > .wrap > p, .generator, .reveal-3d {
+      opacity: 1 !important;
+      transform: none !important;
+      animation: none !important;
+      filter: none !important;
+    }
+    .logo .dot, .gen-btn::before { animation: none !important; }
+  }
 </style>
 </head>
 <body>
+<canvas id="azr-3d-canvas" aria-hidden="true"></canvas>
+<div id="azr-cinematic-vignette" aria-hidden="true"></div>
+<div id="azr-scroll-progress" aria-hidden="true"></div>
 
 <header>
   <div class="wrap nav">
@@ -725,7 +1038,11 @@
   </div>
 
   <div class="wrap">
-    <div class="generator bracket" id="generator">
+    <div class="generator bracket tilt-3d" id="generator">
+      <div class="azr-scan-overlay" id="azrScanOverlay" aria-hidden="true">
+        <div class="azr-scan-beam"></div>
+        <div class="azr-scan-badge">CALIBRATING OPTICS &amp; DPI...</div>
+      </div>
       <span class="bl"></span><span class="br"></span>
       <div class="gen-head">
         <h2>Run calibration</h2>
@@ -2312,49 +2629,90 @@ genBtn.addEventListener("click", () => {
   const devOption = device.isIOS ? 'Touch Accommodations / Gliding Cursor' : 'Smallest Width';
   const brandNameText = brandSel.options[brandSel.selectedIndex].text;
 
-  document.getElementById("resDeviceName").textContent = model;
-  document.getElementById("resBrandName").textContent = `(${brandNameText})`;
-  document.getElementById("resTier").textContent = vals.cleanTier || vals.tier;
-  document.getElementById("resDisplay").textContent = vals.display || vals.screen;
-  document.getElementById("resPlaystyle").textContent = profile.label;
+  const renderCalibrationResult = () => {
+    document.getElementById("resDeviceName").textContent = model;
+    document.getElementById("resBrandName").textContent = `(${brandNameText})`;
+    document.getElementById("resTier").textContent = vals.cleanTier || vals.tier;
+    document.getElementById("resDisplay").textContent = vals.display || vals.screen;
+    document.getElementById("resPlaystyle").textContent = profile.label;
 
-  document.getElementById("resGeneral").textContent = vals.general;
-  document.getElementById("barGeneral").style.width = vals.general + "%";
+    const counters = [
+      { el: document.getElementById("resGeneral"), bar: document.getElementById("barGeneral"), val: vals.general },
+      { el: document.getElementById("resReddot"), bar: document.getElementById("barReddot"), val: vals.reddot },
+      { el: document.getElementById("resX2"), bar: document.getElementById("barX2"), val: vals.x2 },
+      { el: document.getElementById("resX4"), bar: document.getElementById("barX4"), val: vals.x4 },
+      { el: document.getElementById("resSniper"), bar: document.getElementById("barSniper"), val: vals.sniper },
+      { el: document.getElementById("resFreelook"), bar: document.getElementById("barFreelook"), val: vals.freelook }
+    ];
 
-  document.getElementById("resReddot").textContent = vals.reddot;
-  document.getElementById("barReddot").style.width = vals.reddot + "%";
+    // Reset bars before animated sweep
+    counters.forEach(c => {
+      c.bar.style.width = "0%";
+      c.el.textContent = "0";
+    });
 
-  document.getElementById("resX2").textContent = vals.x2;
-  document.getElementById("barX2").style.width = vals.x2 + "%";
+    document.getElementById("resFire").textContent = vals.fire + "%";
+    document.getElementById("resDpi").textContent = dpiClean;
+    document.getElementById("resDevOption").textContent = devOption;
 
-  document.getElementById("resX4").textContent = vals.x4;
-  document.getElementById("barX4").style.width = vals.x4 + "%";
+    const tips = getDeviceOptimizationTips(brand, device);
+    document.getElementById("resTips").innerHTML = tips.map(t => `<li>${t}</li>`).join("");
 
-  document.getElementById("resSniper").textContent = vals.sniper;
-  document.getElementById("barSniper").style.width = vals.sniper + "%";
+    document.getElementById("resProfileTag").textContent = profile.label.toUpperCase();
+    document.getElementById("resDragTech").textContent = vals.controlMethod || profile.technique;
+    document.getElementById("resRecoilMethod").textContent = vals.recoilMethod;
+    document.getElementById("resTarget").textContent = vals.target;
 
-  document.getElementById("resFreelook").textContent = vals.freelook;
-  document.getElementById("barFreelook").style.width = vals.freelook + "%";
+    output.classList.remove("show");
+    void output.offsetWidth; // Restart 3D reveal animation
+    output.classList.add("show");
+    output._vals = vals;
+    output._device = model;
+    output._brand = brandNameText;
+    output._style = profile.label;
 
-  document.getElementById("resFire").textContent = vals.fire + "%";
-  document.getElementById("resDpi").textContent = dpiClean;
-  document.getElementById("resDevOption").textContent = devOption;
+    // Smoothly animate bars & count up numbers
+    const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) {
+      counters.forEach(c => {
+        c.bar.style.width = c.val + "%";
+        c.el.textContent = c.val;
+      });
+    } else {
+      requestAnimationFrame(() => {
+        counters.forEach(c => {
+          c.bar.style.width = c.val + "%";
+        });
+      });
+      const duration = 620;
+      const start = performance.now();
+      const tick = (now) => {
+        const progress = Math.min((now - start) / duration, 1);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        counters.forEach(c => {
+          c.el.textContent = Math.round(c.val * eased);
+        });
+        if (progress < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
 
-  const tips = getDeviceOptimizationTips(brand, device);
-  document.getElementById("resTips").innerHTML = tips.map(t => `<li>${t}</li>`).join("");
+    output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  };
 
-  document.getElementById("resProfileTag").textContent = profile.label.toUpperCase();
-  document.getElementById("resDragTech").textContent = vals.controlMethod || profile.technique;
-  document.getElementById("resRecoilMethod").textContent = vals.recoilMethod;
-  document.getElementById("resTarget").textContent = vals.target;
-
-  output.classList.add("show");
-  output._vals = vals;
-  output._device = model;
-  output._brand = brandNameText;
-  output._style = profile.label;
-
-  output.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  const scanOverlay = document.getElementById("azrScanOverlay");
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (scanOverlay && !prefersReduced) {
+    scanOverlay.classList.add("active");
+    genBtn.disabled = true;
+    setTimeout(() => {
+      scanOverlay.classList.remove("active");
+      genBtn.disabled = false;
+      renderCalibrationResult();
+    }, 450);
+  } else {
+    renderCalibrationResult();
+  }
 });
 
 // Copy values button
@@ -2469,6 +2827,217 @@ function toggleAzrWidget(show) {
     pill.style.display = "flex";
   }
 }
+
+// ============================================================================
+// 3D CINEMATIC ENGINE: Perspective Grid, Embers, Tilt, & Scroll Choreography
+// ============================================================================
+(() => {
+  const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const isTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+
+  // 1. Scroll progress laser bar
+  const scrollBar = document.getElementById("azr-scroll-progress");
+  if (scrollBar) {
+    const updateScroll = () => {
+      const doc = document.documentElement;
+      const maxScroll = doc.scrollHeight - doc.clientHeight;
+      const pct = maxScroll > 0 ? (doc.scrollTop / maxScroll) * 100 : 0;
+      scrollBar.style.width = pct.toFixed(2) + "%";
+    };
+    window.addEventListener("scroll", updateScroll, { passive: true });
+    updateScroll();
+  }
+
+  // 2. Scroll-triggered 3D choreography
+  const revealTargets = document.querySelectorAll(".step, .feature, .faq-item");
+  revealTargets.forEach((el, idx) => {
+    el.classList.add("reveal-3d");
+    el.style.setProperty("--reveal-delay", `${(idx % 3) * 80}ms`);
+  });
+
+  if ("IntersectionObserver" in window && !prefersReduced) {
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -30px 0px" });
+    revealTargets.forEach(el => observer.observe(el));
+  } else {
+    revealTargets.forEach(el => el.classList.add("is-visible"));
+  }
+
+  // 3. Cursor spotlight & 3D perspective tilt on cards (desktop)
+  let mouseNormX = 0;
+  let mouseNormY = 0;
+
+  if (!isTouch && !prefersReduced) {
+    window.addEventListener("mousemove", (e) => {
+      const xPct = (e.clientX / window.innerWidth) * 100;
+      const yPct = (e.clientY / window.innerHeight) * 100;
+      document.documentElement.style.setProperty("--cursor-x", xPct.toFixed(1) + "%");
+      document.documentElement.style.setProperty("--cursor-y", yPct.toFixed(1) + "%");
+      mouseNormX = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouseNormY = (e.clientY / window.innerHeight - 0.5) * 2;
+    }, { passive: true });
+
+    const attachTilt = (el, maxTilt, scale = 1.01) => {
+      el.addEventListener("mousemove", (e) => {
+        // Keep form controls rock-steady inside generator
+        if (el.id === "generator" && e.target.closest("select, input, button, .style-opt")) {
+          el.style.transform = "";
+        } else {
+          const rect = el.getBoundingClientRect();
+          const px = (e.clientX - rect.left) / rect.width;
+          const py = (e.clientY - rect.top) / rect.height;
+          const rx = (0.5 - py) * maxTilt;
+          const ry = (px - 0.5) * maxTilt;
+          el.style.transform = `perspective(1100px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale3d(${scale}, ${scale}, 1)`;
+        }
+        const rect = el.getBoundingClientRect();
+        el.style.setProperty("--mx", `${((e.clientX - rect.left) / rect.width) * 100}%`);
+        el.style.setProperty("--my", `${((e.clientY - rect.top) / rect.height) * 100}%`);
+      });
+      el.addEventListener("mouseleave", () => {
+        el.style.transform = "";
+      });
+    };
+
+    const genEl = document.getElementById("generator");
+    if (genEl) attachTilt(genEl, 3.2, 1.003);
+
+    const resEl = document.getElementById("calibration-result");
+    if (resEl) attachTilt(resEl, 3.5, 1.005);
+
+    document.querySelectorAll(".step, .feature").forEach(card => attachTilt(card, 7, 1.02));
+    const floatCard = document.getElementById("azrFloatCard");
+    if (floatCard) attachTilt(floatCard, 5, 1.01);
+  }
+
+  // 4. 3D Canvas: Tactical Perspective Horizon Grid + Floating Crimson Embers
+  const canvas = document.getElementById("azr-3d-canvas");
+  if (!canvas || prefersReduced) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  let w = 0, h = 0, dpr = 1;
+  const resize = () => {
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = w * dpr;
+    canvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const PARTICLE_COUNT = isTouch ? 36 : 68;
+  const particles = Array.from({ length: PARTICLE_COUNT }, () => ({
+    x: (Math.random() - 0.5) * 1800,
+    y: (Math.random() - 0.5) * 1100,
+    z: Math.random() * 900 + 100,
+    vz: Math.random() * 1.1 + 0.35,
+    size: Math.random() * 2.2 + 0.8,
+    alpha: Math.random() * 0.55 + 0.25,
+    crimson: Math.random() > 0.28
+  }));
+
+  let gridOffset = 0;
+  let camX = 0, camY = 0;
+
+  const render3D = () => {
+    ctx.clearRect(0, 0, w, h);
+
+    // Smooth camera parallax
+    camX += (mouseNormX * 45 - camX) * 0.05;
+    camY += (mouseNormY * 25 - camY) * 0.05;
+
+    const fov = 420;
+    const cx = w * 0.5 - camX * 0.4;
+    const horizonY = h * 0.52 - camY * 0.35;
+
+    // 3D Perspective Floor Grid
+    ctx.save();
+    const floorY = 230;
+    const maxZ = 1100;
+    const minZ = 60;
+    gridOffset = (gridOffset + 0.85) % 80;
+
+    // Horizontal depth lines
+    for (let z = minZ; z < maxZ; z += 80) {
+      const zPos = z - gridOffset;
+      if (zPos <= 20) continue;
+      const scale = fov / zPos;
+      const py = horizonY + floorY * scale;
+      if (py > h + 20 || py < horizonY) continue;
+      const fade = Math.max(0, 1 - zPos / maxZ) * 0.16;
+      ctx.strokeStyle = `rgba(227, 38, 46, ${fade.toFixed(3)})`;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(0, py);
+      ctx.lineTo(w, py);
+      ctx.stroke();
+    }
+
+    // Vertical converging grid rays
+    for (let i = -9; i <= 9; i++) {
+      const worldX = i * 160;
+      const x1 = cx + worldX * (fov / maxZ);
+      const y1 = horizonY + floorY * (fov / maxZ);
+      const x2 = cx + worldX * (fov / minZ);
+      const y2 = horizonY + floorY * (fov / minZ);
+      const grad = ctx.createLinearGradient(x1, y1, x2, y2);
+      grad.addColorStop(0, "rgba(227, 38, 46, 0)");
+      grad.addColorStop(1, "rgba(227, 38, 46, 0.14)");
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // 3D Floating Embers / Tactical Particles
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+      p.z -= p.vz;
+      if (p.z <= 20) {
+        p.z = 950;
+        p.x = (Math.random() - 0.5) * 1800;
+        p.y = (Math.random() - 0.5) * 1100;
+      }
+      const scale = fov / p.z;
+      const sx = cx + (p.x - camX * 1.4) * scale;
+      const sy = h * 0.5 + (p.y - camY * 1.2) * scale;
+      if (sx < -20 || sx > w + 20 || sy < -20 || sy > h + 20) continue;
+
+      const r = Math.max(0.6, p.size * scale * 0.9);
+      const depthAlpha = p.alpha * Math.min(1, (950 - p.z) / 350);
+
+      ctx.beginPath();
+      ctx.arc(sx, sy, r, 0, Math.PI * 2);
+      ctx.fillStyle = p.crimson
+        ? `rgba(227, 38, 46, ${depthAlpha.toFixed(3)})`
+        : `rgba(245, 245, 245, ${(depthAlpha * 0.55).toFixed(3)})`;
+      ctx.fill();
+
+      if (p.crimson && r > 1.4) {
+        ctx.beginPath();
+        ctx.arc(sx, sy, r * 2.6, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(227, 38, 46, ${(depthAlpha * 0.16).toFixed(3)})`;
+        ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(render3D);
+  };
+
+  requestAnimationFrame(render3D);
+})();
 </script>
 
 <!-- FLOATING "WELCOME TO AZEROX" COMMUNITY WIDGET -->
